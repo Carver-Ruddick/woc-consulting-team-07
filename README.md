@@ -1,5 +1,3 @@
-# woc-consulting-team-07
-KPMG Consulting Project for WOC
 # WOC Consulting Project — Team 07
 
 **Project track:** [Digital Transformation, AI and Analytics, or Cyber and Risk]
