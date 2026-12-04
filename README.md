@@ -1,6 +1,6 @@
 # WOC Consulting Project — Team 07
 
-**Project track:** [AI and Analytics]
+**Project track:** AI and Analytics
 
 ## WOC problem
 [In one or two sentences, explain the problem your team is addressing and why it matters.]
