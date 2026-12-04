@@ -3,7 +3,7 @@
 **Project track:** AI and Analytics
 
 ## WOC problem
-[In one or two sentences, explain the problem your team is addressing and why it matters.]
+WOC’s disconnected systems and manual workflows make it difficult for staff to keep records consistent and track work across teams. This creates duplicate work and makes it harder for managers to spot delays.
 
 ## Lab work
 - [Lab 2](lab-02/) — [What your team made and how it relates to the project.]
