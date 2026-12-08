@@ -1,14 +1,25 @@
-# WOC Consulting Project — Team 07
+# WOC Support Desk
 
-**Project track:** AI and Analytics
+Group 7 · IS 3060 · Track B: AI & Analytics
 
-## WOC problem
-WOC’s disconnected systems and manual workflows make it difficult for staff to keep records consistent and track work across teams. This creates duplicate work and makes it harder for managers to spot delays.
+An AI-assisted coded classroom prototype for Slide 10. It shows how WOC customers could submit and track a web support request and how a staff member could review a reply. The proposed production system would use Zendesk.
 
-## Lab work
+## Run it
 
-- [Lab 2 — Tableau dashboard and consulting memo](./lab–02/) — We identified email and Instagram as WOC’s slowest support channels and recommended starting there with AI-assisted ticket routing and reply drafting.
-- [Lab 3 — Thunkable FAQ prototype](./lab–03/) — We built a self-service app where WOC customers can find answers about rentals, classes, and fees and contact support if they still need help.
-- [Lab 7 — Research request tracker](./lab–07/) — We built three versions of a request tracker for Summit Student Investment Fund, showing how WOC could collect requests in one place, assign ownership, and track progress.
-- [Lab 8 — AI social media assistant](./lab–08/) — We tested a Nike social media assistant and revised its instructions after reviewing its drafts, showing how WOC could use AI to draft routine support replies for staff to verify before sending.
-- [Lab 10 — Image classifier and pilot plan](./lab–10/) — We tested an image classifier for Decathlon’s resale intake and proposed a four-week pilot, giving WOC a model for measuring speed and accuracy before rolling out AI ticket categorization.
+Open `index.html` in a modern browser. No installation, API key, internet connection or build step is required.
+
+## 45-second demo
+
+1. In **New request**, click **Use sample rental question**, then **Submit request**.
+2. Click the ticket number and point out **Awaiting staff review**.
+3. Open **Staff queue**, review the sample draft and click **Approve and publish to ticket**.
+4. Return to **Track a ticket**. Show the **Responded** status and published reply.
+5. If time allows, submit a **Late-fee dispute**. Show that the staff reply starts blank and requires a manual decision.
+
+## Demo boundaries
+
+Ticket data stays in this browser. Use fictional details only. The staff view is open for classroom demonstration. The prototype uses a sample rental reply template and simulates publishing to a ticket. A live model, staff authentication, customer notifications, live inventory, and a Zendesk integration would be future work.
+
+## Repository
+
+Add this folder to the team's project repo and link to it from the main README and Slide 10. Keep the included prompt log with the source. If the team requests changes, record the actual prompts and revisions as they happen.

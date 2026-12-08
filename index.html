@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WOC Support Desk</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f1f4ef;color:#162a23;font:16px/1.5 system-ui,sans-serif}
+header{background:#173d30;color:#fff;padding:22px max(24px,calc((100% - 1000px)/2))}
+header strong{display:block;font-size:1.25rem} header span{color:#d2e4d8}
+main{max-width:1048px;margin:auto;padding:32px 24px}
+h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;margin:0} h2{margin-top:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+button{font:inherit;font-weight:650;background:#214d3c;color:white;border:1px solid #214d3c;border-radius:9px;padding:10px 16px;cursor:pointer}
+button.secondary,nav button{background:white;color:#214d3c} nav button[aria-pressed=true]{background:#214d3c;color:white}
+:focus-visible{outline:3px solid #ad6a14;outline-offset:3px}
+section,article{background:white;border:1px solid #d6e0d7;border-radius:16px;padding:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:650;margin-bottom:14px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;padding:10px;border:1px solid #879b90;border-radius:8px;color:inherit;background:white}
+textarea{min-height:96px;resize:vertical} p{overflow-wrap:anywhere} article{margin:12px 0}
+output{display:block;margin-top:16px} output:empty{display:none}
+.badge{display:inline-block;background:#f4e5be;color:#574013;padding:3px 10px;border-radius:99px;font-size:.88rem}
+.muted{color:#435b50} .actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){.grid{grid-template-columns:1fr}section,article{padding:16px}}
+</style>
+<header><strong>Wasatch Outfitters Collective</strong><span>Customer support · Classroom prototype</span></header>
+<main>
+<h1>WOC Support Desk</h1>
+<p class="muted">Try a sample request, track its status, or review it as a staff member. Use fictional details only.</p>
+<nav aria-label="Support desk">
+<button data-view="request" aria-pressed="true">New request</button>
+<button data-view="track" aria-pressed="false">Track a ticket</button>
+<button data-view="staff" aria-pressed="false">Staff queue</button>
+</nav>
+<p id="notice" role="status" hidden></p>
+<section id="request" aria-labelledby="request-title">
+<h2 id="request-title">Submit a support request</h2>
+<form id="intake">
+<div class="grid">
+<label>Topic<select id="topic"><option>Rental availability</option><option>Late-fee dispute</option><option>Other question</option></select></label>
+<label>Store<select id="location"><option>Park City</option><option>Downtown SLC</option><option>Sandy</option></select></label>
+</div>
+<label>Question<textarea id="question" maxlength="500" required placeholder="What would you like help with?"></textarea></label>
+<div class="actions"><button type="submit">Submit request</button><button class="secondary" type="button" id="example">Use sample rental question</button></div>
+</form>
+<output id="receipt" role="status"></output>
+</section>
+<section id="track" aria-labelledby="track-title" hidden>
+<h2 id="track-title">Track a ticket</h2>
+<form id="lookup"><label>Ticket number<input id="number" required placeholder="WOC-…" maxlength="32"></label><button>Check status</button></form>
+<output id="result" role="status"></output>
+</section>
+<section id="staff" aria-labelledby="staff-title" hidden>
+<h2 id="staff-title">Staff review queue</h2>
+<p class="muted">Demo staff view. Rental replies use a sample template. Staff handle disputes and review every reply before publishing it to the ticket.</p>
+<div id="queue"></div>
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const storageKey = 'woc-support-demo-v1';
+const rentalDraft = 'Thanks for asking about rentals. Please share the gear type, size, and rental dates if you haven’t already. A staff member will check inventory and confirm availability.';
+let tickets = [];
+try {
+  tickets = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (!Array.isArray(tickets)) tickets = [];
+} catch {
+  showNotice('Saved tickets could not be loaded. You can still run the demo in this tab.');
+}
+
+function showNotice(message) {
+  get('notice').hidden = false;
+  get('notice').textContent = message;
+}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(tickets));
+  } catch {
+    showNotice('Browser storage is unavailable. These tickets are saved for this tab session.');
+  }
+}
+function show(view) {
+  for (const button of document.querySelectorAll('[data-view]')) {
+    const active = button.dataset.view === view;
+    button.setAttribute('aria-pressed', String(active));
+    get(button.dataset.view).hidden = !active;
+  }
+  if (view === 'staff') renderQueue();
+  if (view === 'track') renderStatus();
+}
+for (const button of document.querySelectorAll('[data-view]')) {
+  button.onclick = () => show(button.dataset.view);
+}
+get('example').onclick = () => {
+  get('topic').value = 'Rental availability';
+  get('location').value = 'Park City';
+  get('question').value = 'Do you have 180 cm skis available next Saturday at Park City?';
+};
+get('intake').onsubmit = event => {
+  event.preventDefault();
+  const question = get('question').value.trim();
+  if (!question) {
+    get('receipt').textContent = 'Enter a question before submitting.';
+    get('question').focus();
+    return;
+  }
+  const topic = get('topic').value;
+  const ticket = {
+    id: 'WOC-' + crypto.getRandomValues(new Uint32Array(2)).join('-'),
+    topic,
+    location: get('location').value,
+    question,
+    reply: ''
+  };
+  tickets.unshift(ticket);
+  save();
+  get('question').value = '';
+  get('number').value = ticket.id;
+  const link = document.createElement('button');
+  link.textContent = 'Track ' + ticket.id;
+  link.className = 'secondary';
+  link.onclick = () => {
+    get('number').value = ticket.id;
+    show('track');
+    get('number').focus();
+  };
+  get('receipt').replaceChildren('Request submitted. ', link);
+};
+
+function addText(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+function status(ticket) {
+  return ticket.reply ? 'Responded' : 'Awaiting staff review';
+}
+function renderStatus() {
+  const id = get('number').value.trim().toUpperCase();
+  const result = get('result');
+  result.replaceChildren();
+  if (!id) return;
+  const ticket = tickets.find(item => item.id === id);
+  if (!ticket) {
+    result.textContent = 'Ticket not found in this browser. Check the number and try again.';
+    return;
+  }
+  addText(result, 'strong', ticket.id + ' · ' + ticket.topic);
+  addText(result, 'p', status(ticket), 'badge');
+  if (ticket.reply) addText(result, 'p', ticket.reply);
+}
+get('lookup').onsubmit = event => {
+  event.preventDefault();
+  renderStatus();
+};
+function renderQueue() {
+  const queue = get('queue');
+  queue.replaceChildren();
+  if (!tickets.length) addText(queue, 'p', 'Submit a sample request to populate the queue.');
+  for (const ticket of tickets) {
+    const card = document.createElement('article');
+    queue.append(card);
+    const heading = addText(card, 'h3', ticket.topic + ' · ' + ticket.location);
+    heading.tabIndex = -1;
+    addText(card, 'p', ticket.id + ' · ' + status(ticket), 'muted');
+    addText(card, 'p', ticket.question);
+    if (ticket.reply) {
+      addText(card, 'p', 'Published reply: ' + ticket.reply);
+      continue;
+    }
+    const routine = ticket.topic === 'Rental availability';
+    addText(card, 'p', routine ? 'Sample draft · Edit and verify before publishing.' :
+      'Manual review · Staff must write the reply.', 'badge');
+    const form = document.createElement('form');
+    card.append(form);
+    const label = addText(form, 'label', 'Staff reply');
+    const reply = document.createElement('textarea');
+    reply.required = true;
+    reply.maxLength = 1000;
+    reply.value = routine ? rentalDraft : '';
+    label.append(reply);
+    const button = addText(form, 'button', 'Approve and publish to ticket');
+    button.type = 'submit';
+    reply.oninput = () => reply.setCustomValidity('');
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!reply.value.trim()) {
+        reply.setCustomValidity('Enter a reply before publishing.');
+        reply.reportValidity();
+        return;
+      }
+      ticket.reply = reply.value.trim();
+      save();
+      renderQueue();
+      queue.children[tickets.indexOf(ticket)].querySelector('h3').focus();
+    };
+  }
+}
+</script>
+</html>
